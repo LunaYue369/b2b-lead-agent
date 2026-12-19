@@ -1,0 +1,39 @@
+[
+  {
+    "originalQuery": {"url": "https://www.linkedin.com/in/sam-hadley-a1b2c3d4"},
+    "linkedinUrl": "https://www.linkedin.com/in/sam-hadley-a1b2c3d4",
+    "publicIdentifier": "sam-hadley-a1b2c3d4",
+    "firstName": "sam",
+    "lastName": "hadley",
+    "headline": "ceo @ Trailpup - GPS collars for curious dogs",
+    "currentPosition": [],
+    "experience": [
+      {
+        "companyName": "Trailpup",
+        "position": "Founder",
+        "companyId": "11000008",
+        "companyUniversalName": "trailpup",
+        "companyLinkedinUrl": "https://www.linkedin.com/company/trailpup/",
+        "startDate": {"text": "Mar 2022"},
+        "endDate": {"text": "Present"}
+      },
+      {
+        "companyName": "Harbor Labs",
+        "position": "Hardware Engineer",
+        "companyLinkedinUrl": "https://www.linkedin.com/company/harbor-labs-example/",
+        "startDate": {"text": "Jan 2017"},
+        "endDate": {"text": "Feb 2022"}
+      }
+    ],
+    "emails": [
+      {
+        "email": "sam@trailpup.com",
+        "status": "risky",
+        "catchAllDomain": true,
+        "foundInGoogleSearch": true,
+        "qualityScore": 75
+      }
+    ],
+    "companyWebsites": [{"domain": "trailpup.com", "url": "http://www.trailpup.com"}]
+  }
+]

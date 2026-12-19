@@ -1,0 +1,65 @@
+# How the daily scheduled discovery run is put together. Numbers live here, not in code.
+
+# Queries per day. Kept small on purpose: until the pipeline is tuned, more queries buy
+# cost, not information. The real ceiling is the harvesting budget.
+daily_query_budget: 2
+
+# Share of the daily budget per pool. Must add up to 1 (the selector checks).
+# An empty pool hands its share to the others; that rule lives in the selector.
+pool_ratios:
+  pinned: 0.2
+  proven: 0.6
+  candidate: 0.2
+
+# Posts per query. A ceiling, not a floor: fewer come back when fewer exist.
+max_posts_per_query: 40
+
+# How recent posts must be. Values follow the vendor's postedLimit:
+#   1h / 24h / week / month / 3months / 6months / year / any
+# A wider window buys older posts that the recency dimension then scores low; a narrower
+# one misses "finished crowdfunding last month". A time range stated by the user in the
+# interactive flow overrides this default.
+posted_within: month
+
+# How many days back the prefilter remembers content hashes. Identical text reappearing
+# after this window is more likely a new event than the tail of the same syndication.
+seen_days: 10
+
+# How long the run's transaction may sit idle, in minutes. A run is one transaction and
+# has two long stretches without SQL: waiting for the harvest and scoring hundreds of
+# companies. Managed Postgres often kills idle transactions after a few minutes, which
+# would roll back a run whose harvest is already paid for.
+idle_in_transaction_minutes: 60
+
+# Score lines.
+#   qualified_score  at or above: worth pushing today
+#   review_score     below the line but close: stored, not pushed; kept as labelling
+#                    samples so the line itself can be calibrated
+qualified_score: 60
+review_score: 40
+
+# After a company is analysed, how long before it is worth another LLM call.
+# The question is "when might the world look different for this company", not "how bad
+# was it".
+cooldown:
+  qualified_days: 30
+  in_range_days: 14
+  marginal_days: 60
+  in_range_icp_fit: 5
+  max_days: 180
+
+# Ranking of proven queries: Wilson lower bounds of the qualified rate and the novel rate.
+query_ranking:
+  min_executions: 5
+  wilson_z: 1.96
+  weights:
+    qualified: 0.6
+    novel: 0.4
+
+# The Slack report. Quotas are ceilings: a short day is reported as short.
+delivery:
+  push_below_line: true
+  a_score: 75
+  a_quota: 5
+  b_quota: 10
+  review_sample_size: 5

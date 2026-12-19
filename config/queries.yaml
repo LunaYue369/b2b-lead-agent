@@ -1,0 +1,23 @@
+# Seed queries. scripts/seed_queries.py loads them into the queries table; after that
+# the table is the authority (pool, cadence and is_active change there).
+#
+# Sample data for the sample domain. Manufacturing-context terms (ODM, OEM,
+# manufacturer) are left out on purpose, see config/query_knowledge.yaml.
+queries:
+  - text: "looking for a hardware manufacturing partner"
+    source_type: linkedin_post
+    cadence_days: 7
+    note: |
+      The wording is right but the pool is stock, not flow: repeated runs return the same
+      few people. Daily runs would burn budget and keep its novel count low, so it runs
+      weekly.
+  - text: "Kickstarter AND (\"pet tracker\" OR \"GPS tracker\" OR \"item finder\")"
+    source_type: linkedin_post
+    cadence_days: 1
+    note: |
+      Platform word plus category. A funded campaign means the team needs a manufacturing
+      partner, with almost no supplier noise: factories do not run crowdfunding campaigns.
+  - text: "wearable AND (tracker OR GPS OR location)"
+    source_type: linkedin_post
+    cadence_days: 1
+    note: Form-factor word plus function word.

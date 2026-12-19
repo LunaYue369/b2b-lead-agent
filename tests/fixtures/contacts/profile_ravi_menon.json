@@ -1,0 +1,21 @@
+[
+  {
+    "originalQuery": {"url": "https://www.linkedin.com/in/kmenon"},
+    "linkedinUrl": "https://www.linkedin.com/in/kmenon",
+    "publicIdentifier": "kmenon",
+    "firstName": "Ravi",
+    "lastName": "Menon",
+    "headline": "Founder/CEO Tagwise Inc. | Finder tags that last a year",
+    "currentPosition": [],
+    "experience": [
+      {
+        "companyName": "Tagwise Inc.",
+        "position": "Founder and CEO",
+        "startDate": {"text": "Jun 2023"},
+        "endDate": {"text": "Present"}
+      }
+    ],
+    "emails": [],
+    "companyWebsites": []
+  }
+]

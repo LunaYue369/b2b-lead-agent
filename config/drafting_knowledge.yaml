@@ -1,0 +1,31 @@
+# Negative knowledge handed to the draft writer: ways of writing that are known to fail.
+avoid:
+  - key: third-party-evidence-no-fake-coincidence
+    scope: draft
+    statement: >-
+      When the evidence comes from a third party (a news item, someone else's post
+      mentioning the company), do not open with "I saw your post" or "I came across your
+      update". The speaker is not the recipient, and pretending to have seen the
+      recipient's own post is spotted at once. Say where the information came from, for
+      example "I read in Device Weekly about your campaign".
+    source: >-
+      LeadType in models/signal.py: first-person and third-party evidence must not share
+      an opening line, which is what lead_type.is_first_person is for.
+  - key: our-numbers-only-from-facts
+    scope: draft
+    statement: >-
+      Numbers about ourselves (minimum order, yearly volume, projects delivered, years of
+      experience, certifications) come from config/facts.json only and are written the
+      same way (140+ does not become 140, 12+ does not become 13). No number that is
+      missing from facts.json is written.
+    source: >-
+      The _comment at the top of config/facts.json: it is the whitelist against
+      fabrication, and a hard number about ourselves that is not in it is a hard failure.
+  - key: no-lead-time-or-sample-cost-promises
+    scope: draft
+    statement: >-
+      Promise no lead time, sample cost or tooling cost, and name no customer as a case.
+      We have no exact figures for these, and a plausible invented number is worse than
+      none. If the prospect asks, a person answers.
+    source: >-
+      The _todo in config/facts.json.

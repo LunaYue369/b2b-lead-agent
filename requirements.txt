@@ -1,0 +1,12 @@
+# HTTP client for the Apify API and for fetching company homepages.
+httpx>=0.27
+# Reads the yaml files in config/.
+pyyaml>=6.0
+# Postgres driver. The binary build needs neither a compiler nor a system libpq.
+psycopg[binary]>=3.2
+openai>=3.6
+# The two conversation graphs, and their checkpointer on Postgres.
+langgraph>=1.2
+langgraph-checkpoint-postgres>=3.1
+# Slack over Socket Mode: messages and button clicks.
+slack-bolt>=1.20

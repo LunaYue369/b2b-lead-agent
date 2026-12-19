@@ -1,0 +1,78 @@
+# Numbers of the interactive lead-search graph.
+#
+# Kept apart from the llm block in scoring.yaml on purpose: that block belongs to the
+# analyzer (once a day, thousands of tokens, a failure waits until tomorrow), this one
+# to a conversation (someone is waiting on Slack, a few hundred tokens, a failure is
+# seen at once). Sharing one block would make every chat turn pay for the analyzer's
+# max_tokens.
+
+# understand_intent
+intent:
+  # Same model as the analyzer. Reading a few sentences into seven fields is simpler
+  # than scoring.
+  model: gpt-4o-mini
+  # One brief is about 200 tokens. Generous, because a truncated reply is half a JSON
+  # object and fails to parse.
+  max_tokens: 800
+  # 0: the same conversation must not be read two ways.
+  temperature: 0
+  # Seconds. The SDK default is ten minutes, and someone is waiting: hanging is worse
+  # than failing, because after a failure they can at least say it again.
+  request_timeout_seconds: 30
+  # Clarification rounds. After that the plan is drafted from the incomplete brief.
+  # The approval gate still follows, so an unanswered question is not a dead end, and
+  # "what is wrong with this plan" is easier to answer than "what exactly do you want".
+  # It also keeps the graph well below LangGraph's recursion limit, which raises
+  # instead of closing the conversation gracefully.
+  max_clarify_rounds: 3
+
+# plan_queries
+planner:
+  # The hard part of drafting search strings is which words to use, and that comes from
+  # the measured lessons in the prompt, not from model size.
+  model: gpt-4o-mini
+  # A plan is about 200 tokens. It contains no explanatory text: the list shown to the
+  # user is assembled by code.
+  max_tokens: 800
+  temperature: 0
+  request_timeout_seconds: 30
+  # Search strings per conversation. This one number is both the ceiling of the quote
+  # and the instruction to the model (interpolated into the prompt), so the two cannot
+  # drift apart. Three strings of 40 posts cost about 0.24 USD; with the approval gate
+  # behind it, drafting fewer and letting the user ask for one more is the better default.
+  max_queries: 3
+  # USD per billed item, used for the quote. Measured on real runs, not taken from the
+  # vendor's price list. Check an invoice before changing it.
+  unit_price_usd: 0.002
+
+# classify_reply: revise, run or cancel.
+reply:
+  model: gpt-4o-mini
+  # One word and one sentence of reasoning.
+  max_tokens: 200
+  # 0: whether "run" spends money must not depend on luck.
+  temperature: 0
+  # Seconds. The user has just typed "run" and is watching the screen.
+  request_timeout_seconds: 15
+
+# Monthly cap. Covers two kinds of spending: harvesting started from a conversation, and
+# contact lookups before a card is pushed (on both paths). Harvesting by the scheduled
+# run is not covered: its daily cost is predictable, while a conversation can be started
+# ten times a day and would eat the month's budget that the scheduled run depends on.
+#
+#   spent = billed items of this period's interactive runs x planner.unit_price_usd
+#         + every actor_spend row of this period (contact lookups, real charges)
+# Model costs are not counted; a few cents are not what this gate is for.
+#
+# The gate sits in front of the spending: spent + quote > cap means no. A search is
+# refused and the plan stays where it is; a contact lookup skips its paid half and the
+# card is pushed anyway.
+budget:
+  # USD. The vendor plan includes 19 a month with a hard limit of the same amount. The
+  # scheduled run (about 4.8 a month) and a margin for manual tests and crashed runs
+  # (about 1) are left outside the cap: 19 - 4.8 - 1 = about 13.
+  monthly_cap_usd: 13
+  # Day of the month on which the billing period starts, aligned with the vendor's
+  # invoice. Misaligned, the "spent" figure resets too early or too late around the
+  # boundary. Only 1 to 28: later days do not exist in every month.
+  billing_day: 18

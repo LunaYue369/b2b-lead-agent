@@ -1,0 +1,107 @@
+# Term lists of the rule-based prefilter (discovery/prefilter.py).
+#
+# A new kind of noise is handled by adding a line here, not by changing code.
+# Wrongly dropping one real buyer is far worse than keeping ten junk posts, so every
+# change is checked against a labelled harvest before it ships.
+#
+# Sample data: the terms below illustrate each rule for the sample domain.
+
+# Signal level: the whole raw item is dropped. Only rules that do not depend on who
+# the author is belong here.
+signal_level:
+
+  # 1. No relevance channel at all. LinkedIn search is semantic, not exact, and pulls in
+  #    anything loosely related. A signal is kept when at least one channel below holds.
+  #    Requiring a literal term match alone dropped more than a third of the real buyers:
+  #    the poster words it differently, or is not the buyer at all.
+  #    A channel name must have an implementation in the prefilter; a typo fails loudly.
+  require_relevance_signal: true
+  relevance_channels:
+    # The post text contains a term of the query that found it.
+    - matched_terms
+    # The post @-mentions a company. A supplier bragging "we built 5,000 trackers for X"
+    # uses none of our terms, yet X is exactly the buyer.
+    - mentioned_companies
+
+  # 2. Content hash already seen, within the run and across days, so a post re-shared by
+  #    another account is not paid for twice. It asks "have we seen this text", not "have
+  #    we handled this company": a new post by the same company is new evidence and
+  #    passes. Whether a company is worth analysing again is the cooldown's job.
+  drop_seen_content_hash: true
+
+  # 3. The other meaning of "hardware": building supplies.
+  hardware_store:
+    - "fire door"
+    - "door hinge"
+    - "furniture hardware"
+    - "cabinet"
+    - "door and window"
+    - "CNC machining"
+
+  # 4. Manufacturing-context SEO articles. Words like prototype, tooling and mass
+  #    production are spoken mostly by manufacturers, not by their customers.
+  supplier_content:
+    - "Buying Guide"
+    - "A B2B Buyer's Guide"
+    - "How to Choose a"
+    - "How Are "
+    - "Factory Price"
+    - "Wholesale"
+
+  # 5. Topics that share a word with our categories and nothing else.
+  off_topic:
+    - "habit tracker"
+    - "time tracker"
+    - "expense tracker"
+    - "applicant tracking"
+    - "duct cleaning"
+    - "Air Quality 101"
+
+# Candidate level: only this one candidate is dropped; other candidates of the same raw
+# item stay. Getting the level wrong kills real leads:
+#   - an accelerator congratulates a portfolio company from its own page
+#       -> the author candidate goes, the mentioned candidate (the buyer) must stay
+#   - a supplier brags about a customer
+#       -> the author candidate (the factory) goes, the mentioned customer must stay
+candidate_level:
+
+  # 6. The author candidate of a post published from a company page.
+  drop_company_page_author: true
+
+  # 9. How many companies one text may @-mention. Above this, the mentioned companies
+  #    are not treated as leads: the post is a roundup, a tool list or a partner
+  #    announcement, and none of the companies is the one with a need right now.
+  #    Only the mentioned side is dropped; the author's own side stays. A repost is
+  #    counted per segment, so a one-mention comment on a ten-company list is not
+  #    penalised for the list.
+  #    The threshold was chosen on a labelled sample: values from 3 to 8 dropped no real
+  #    buyer, 2 dropped one. 4 leaves a margin to that failure point.
+  max_mentions_per_post: 4
+
+  # 8. Entities that do not make products, matched by LinkedIn company id, not by name.
+  #    The mention channel treats every @-mentioned entity as a lead, and crowdfunding
+  #    platforms, media and investors can never be buyers.
+  #    The test is "does it make hardware", not "how big is it": a large device brand
+  #    does not belong here, its size is the scorer's concern (moq_fit).
+  #    By id because names collide, and because the mention channel always carries an id.
+  #    The table never needs to be complete: a missing entry costs one LLM call, not a lead.
+  not_a_buyer:
+    # crowdfunding platform
+    "413999": Kickstarter
+    # media
+    "5597": Forbes
+
+  # 7. Supplier-side headlines, checked against the author's headline.
+  supplier_headline:
+    - "OEM/ODM"
+    - "OEM ODM"
+    - "Export Sales"
+    - "Sales Manager"
+    - "Sourcing Partner"
+    - "Manufacturer"
+    - "Electronics Manufacturing"
+    - "GPS Tracker Factory"
+    - "Mold"
+    - "IoT Hardware Supplier"
+    - "Helping distributors"
+    - "Helping Brands Build"

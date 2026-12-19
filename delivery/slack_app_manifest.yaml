@@ -1,0 +1,53 @@
+# Manifest for creating the Slack app: api.slack.com/apps -> Create New App ->
+# From an app manifest -> pick the workspace -> paste this file.
+#
+# A manifest instead of clicking through the settings: scopes, Socket Mode and
+# interactivity sit on four different pages, and a missing one only shows when it is
+# needed (without interactivity a button click does nothing and nothing reports an error).
+#
+# Scopes follow least privilege. The daily report posts a message and updates its own
+# message, both covered by chat:write. The other scope is for the conversation path.
+#
+# No chat:write.public: the channel is private (leads contain company and people names)
+# and the bot is invited by hand.
+# No channels:read / groups:read: messages are sent by channel id.
+# No commands: a conversation starts by mentioning the bot.
+# After changing this file, reinstall the app from its settings page.
+display_information:
+  name: Lead Agent
+  description: Posts the day's qualified B2B hardware leads to a channel and waits for a decision
+  background_color: "#1f2d3d"
+
+features:
+  bot_user:
+    display_name: lead-agent
+    # false is the truth: it is not a chat bot and wakes up once a day. A green dot
+    # would suggest it can be talked to at any time.
+    always_online: false
+
+oauth_config:
+  scopes:
+    bot:
+      # Post the report and update a card after a button click.
+      - chat:write
+      # Read messages in private channels: the mention that opens a conversation and
+      # the replies in its thread. Every channel message is delivered to the process;
+      # those that neither mention the bot nor belong to one of its threads are
+      # dropped by code, unread and unstored.
+      #
+      # No app_mentions:read: a mention is already a channel message. Subscribing to
+      # both delivers the same sentence twice and needs deduplication.
+      - groups:history
+
+settings:
+  # Needed for buttons. With Socket Mode no Request URL is required: the connection is
+  # opened from our side, so Slack never has to reach the server.
+  interactivity:
+    is_enabled: true
+  # Needed for messages, over the same Socket Mode connection.
+  event_subscriptions:
+    bot_events:
+      - message.groups
+  socket_mode_enabled: true
+  org_deploy_enabled: false
+  token_rotation_enabled: false

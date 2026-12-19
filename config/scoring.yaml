@@ -1,0 +1,81 @@
+# Seven weighted dimensions. Weights live here, not in code: changing them is a business
+# decision and should need neither a code change nor a schema change.
+#
+# The two groups are different things: the llm dimensions are judgements, the det
+# dimensions are facts computed by code. Judgements can be wrong, facts cannot, so the
+# det group carries moderate weight on purpose: it breaks ties between two LLM
+# judgements in favour of the lead with more, newer and more reachable evidence.
+weights:
+  llm:
+    icp_fit: 25          # right category? off-category scores low however big the company
+    signal_strength: 20  # how hard the event is: finished campaign > hiring NPI > a vision
+    seniority: 10        # can the speaker decide
+    moq_fit: 15          # reverse dimension against "looks right but will never close"
+  det:
+    recency: 10          # from Signal.event_at, never from observed_at
+    reachability: 10     # is there a LinkedIn URL or a domain
+    corroboration: 10    # how many independent events point at the same company
+
+# Lookup tables for the deterministic dimensions. Tables, not formulas, so that "why is
+# this recency a 6" is answered by pointing at a row.
+deterministic:
+  # Days since the event -> score. The first row whose max_age_days holds wins.
+  recency_days:
+    - {max_age_days: 3, score: 10}
+    - {max_age_days: 7, score: 8}
+    - {max_age_days: 14, score: 6}
+    - {max_age_days: 30, score: 4}
+    - {max_age_days: 90, score: 2}
+    - {max_age_days: 3650, score: 0}
+
+  # Independent events -> score. Capped on purpose: the fifth event adds little, and
+  # without a cap one syndicated story could outweigh the category judgement.
+  corroboration_count:
+    - {min_count: 4, score: 10}
+    - {min_count: 3, score: 8}
+    - {min_count: 2, score: 6}
+    - {min_count: 1, score: 3}
+
+  reachability:
+    has_domain: 10        # a website domain: easiest to reach
+    has_linkedin_url: 6   # only a LinkedIn company page
+    name_only: 2          # only a name; someone has to look first
+
+llm:
+  model: gpt-4o-mini
+  # The schema is passed explicitly; the prompt does not beg for JSON.
+  # max_tokens is generous: a truncated reply is half a JSON object and fails to parse.
+  max_tokens: 6000
+  temperature: 0
+  # Two kinds of retry with separate budgets, because they are different failures:
+  #   content   a fabricated quote, no quote, a score out of range, an empty analysis.
+  #             Expected now and then; the retry quotes the bad answer back and usually
+  #             succeeds. Only the failing companies are asked again.
+  #   identity  the set of companies answered does not match the set asked. Should not
+  #             happen; one retry lets a glitch heal, a second failure is systematic.
+  #             The whole batch is asked again.
+  # Both counters only go down, so one batch makes at most
+  # 1 + identity_retries + content_retries calls.
+  content_retries: 1
+  identity_retries: 1
+  # Timeout per request in seconds. The SDK default is ten minutes, and a hanging daily
+  # job is harder to notice than a failed one. Retries and backoff are the SDK's.
+  request_timeout_seconds: 60
+  # Companies per request. Output, not input, is the limit: batch_size times the length
+  # of one answer must stay well below max_tokens, or the JSON is cut in half and the
+  # whole batch is lost.
+  # Set to 1 for a second reason: with several companies in one message, earlier ones
+  # bias the judgement of later ones. A media account scored 18 alone and 46 to 64 when
+  # batched with five others. A company's score must not depend on its batch.
+  batch_size: 1
+  # How many batches per run may come back unusable (truncated, refused, empty, invalid
+  # JSON) before the run fails. Up to this number the companies are discarded and
+  # logged and the run goes on; above it something systematic is wrong and stopping
+  # early is cheaper than burning through the rest.
+  max_unusable_batches: 3
+
+# Ceiling on the total score when icp_fit is 0. Weights alone cannot hold an
+# off-category company below the line: the other six dimensions still add up to 75.
+# Must stay below review_score in discovery.yaml (checked when the configs are loaded).
+# 30 rather than 0 so reports still show how strong the lead was apart from category.
+off_category_cap: 30

@@ -1,0 +1,129 @@
+# Numbers of the contact lookup that runs before a card is pushed (triggers/contacts.py).
+
+# Unit prices, used only to quote before spending and to compare against the monthly cap.
+# Bookkeeping does not use them: after every actor run the vendor reports what was
+# really charged, and that figure is what gets stored. The two differ: an email lookup
+# is charged in full only when an address is found. Quoting from these numbers therefore
+# errs on the high side, so the gate is too strict rather than too loose.
+prices:
+  # company actor, per company
+  company_usd: 0.004
+  # same actor, start fee per run
+  company_run_start_usd: 0.00005
+  # profile actor in email mode, per person (the price when an address is found)
+  person_with_email_usd: 0.01
+
+# How many authors per company we pay to look up. A company usually has one or two
+# pieces of evidence, and the people whose headline names the company are mostly one or
+# two founders. People looked up earlier count towards this number.
+max_people_per_lead: 2
+
+# Two exceptions when a company name is compared with an author's headline: a one-word
+# name that is too short, or that is a common English word, is not compared. Its
+# individual authors count as "headline does not name this company" and are not paid for.
+#
+# Why: 'air quality' or 'on air' in a headline would make someone an employee of a
+# company called Air, at 0.01 a lookup.
+# The cost: missing a real employee. Their profile is still linked on the card.
+name_match:
+  # one word of at most this many letters is too short
+  max_short_length: 3
+
+  # Company names that are ordinary English words. Not a full dictionary: most dictionary
+  # words used as brand names do not collide in headlines, and blocking them all would
+  # miss too many real people. Add a word when a new company name turns out to be one.
+  common_words:
+    - air
+    - apple
+    - atlas
+    - beacon
+    - compass
+    - fever
+    - globe
+    - large
+    - mind
+    - mint
+    - nothing
+    - orbit
+    - pilot
+    - signal
+    - tidal
+
+    # Generic words that are part of many company names. They stop partial matches:
+    # company 'kite creative group', headline 'Creative Director at Paper Moon Lab'.
+    # The overlap is "creative", but the person works for Paper Moon Lab. With these
+    # words removed only "kite" is compared, the headline has no "kite", and the author
+    # is classified as not from this company. A name that consists of one of these
+    # words alone is also too common to compare.
+    - the
+    - and
+    - new
+    - group
+    - company
+    - creative
+    - media
+    - studio
+    - studios
+    - lab
+    - labs
+    - tech
+    - technology
+    - technologies
+    - electronics
+    - digital
+    - design
+    - systems
+    - solutions
+    - products
+    - global
+    - international
+    - education
+    - consulting
+    - services
+    - marketing
+    - partners
+    - ventures
+    - tracking
+    - sensors
+    - devices
+
+# How many homepages are fetched at once. One homepage takes a few seconds and a slow
+# one runs into the timeout; one by one, a few dozen companies would take minutes while
+# the user waits in the conversation.
+homepage_workers: 8
+
+# Domains of shared platforms. The "website" on LinkedIn is filled in by the company,
+# and small companies often enter a link page, a social profile or a campaign page.
+# Such a domain belongs to the platform, not to the company:
+#   it is not written to leads.domain   otherwise a second company with the same link
+#                                        page would be reported as the same company
+#   no email is looked for              an address at the platform's domain is not theirs
+# The registered domain is compared, so wixsite.com covers every xxx.wixsite.com.
+shared_hosts:
+  - linktr.ee
+  - linkin.bio
+  - beacons.ai
+  - facebook.com
+  - instagram.com
+  - linkedin.com
+  - twitter.com
+  - x.com
+  - youtube.com
+  - tiktok.com
+  - kickstarter.com
+  - indiegogo.com
+  - amazon.com
+  - etsy.com
+  - medium.com
+  - substack.com
+  - google.com
+  - github.io
+  - wixsite.com
+  - myshopify.com
+  - squarespace.com
+  - weebly.com
+  - wordpress.com
+  - blogspot.com
+  - carrd.co
+  - notion.site
+  - bit.ly

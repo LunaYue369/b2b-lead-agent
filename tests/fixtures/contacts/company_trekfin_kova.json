@@ -1,0 +1,26 @@
+[
+  {
+    "id": "96000007",
+    "name": "Trekfin",
+    "universalName": "trekfin",
+    "linkedinUrl": "https://www.linkedin.com/company/trekfin/",
+    "website": "https://trekfin.com/",
+    "employeeCount": 24,
+    "employeeCountRange": {"start": 11, "end": 50},
+    "foundedOn": {"year": 2019},
+    "locations": [{"headquarter": true, "parsed": {"text": "Lisbon, Portugal"}}],
+    "industries": [{"name": "Sporting Goods"}]
+  },
+  {
+    "id": "9000009",
+    "name": "Kova Trackers",
+    "universalName": "kovabrand",
+    "linkedinUrl": "https://www.linkedin.com/company/kovabrand/",
+    "website": "http://kovabrand.com",
+    "employeeCount": 7,
+    "employeeCountRange": {"start": 2, "end": 10},
+    "foundedOn": null,
+    "locations": [],
+    "industries": []
+  }
+]

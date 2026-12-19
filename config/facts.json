@@ -1,0 +1,99 @@
+{
+  "_comment": [
+    "Anti-hallucination whitelist. Every hard fact a model states about our own company,",
+    "in an analysis or in an outreach draft, must come from this file. A price, a customer",
+    "name, a lead time or a quantity promise that is not here is a hard failure, not a",
+    "style problem. The check is deterministic and lives outside the model.",
+    "",
+    "Sample data: the company (Acme Devices), its numbers and its product lines are",
+    "invented for this public version."
+  ],
+
+  "moq": {
+    "value": 300,
+    "unit": "units",
+    "claim": "minimum order quantity of 300 units",
+    "why_it_matters": [
+      "Most contract manufacturers start at 1,000 to 5,000 units, so 300 is a real differentiator.",
+      "A team that just closed a crowdfunding campaign and needs 600 units is in range,",
+      "and that team is the one that struggles most to find a factory.",
+      "This is the line that belongs at the top of an outreach message."
+    ]
+  },
+
+  "categories": {
+    "claim": "location trackers and indoor air-quality monitors",
+    "source": "sample catalogue, 27 models",
+    "items": [
+      "pet GPS trackers and collars",
+      "asset and vehicle trackers",
+      "Bluetooth finder tags and cards",
+      "kids' GPS watches",
+      "tracker modules and development kits",
+      "desktop and wall-mounted air-quality monitors"
+    ],
+    "note": "These are the lines we have a ready platform for. Another location or environment sensing device (a radon detector, for example) can be taken on as custom development, but there is no platform to start from, so never say we already make it.",
+    "why_it_matters": [
+      "The ICP is not 'a hardware company'. It is 'a company that needs a tracking or",
+      "air-quality device built and has no factory of its own'.",
+      "Aiming at hardware in general is an order of magnitude too wide."
+    ]
+  },
+
+  "services": {
+    "claim": "ODM / OEM / private label",
+    "source": "public website, services page",
+    "oem_vs_odm": {
+      "oem": "You bring the design. We manufacture it.",
+      "odm": "We bring the hardware platform and adapt it to your product."
+    },
+    "items": [
+      "Hardware architecture - system and board design for low-power connected devices",
+      "PCB development - schematic and layout for compact battery-powered boards",
+      "Firmware - positioning, sensing, connectivity and power management",
+      "Mechanical design - industrial design and enclosures for wearable and indoor devices",
+      "RF and sensor tuning - antenna matching, GNSS performance, sensor calibration",
+      "Manufacturing - SMT, assembly, testing and QC",
+      "App and cloud integration - BLE behaviour, cellular data, OTA updates",
+      "Prototype and validation - EVT / DVT / PVT support",
+      "Private label and packaging - logo printing, laser engraving, custom packaging",
+      "Certification support - test coordination and documentation"
+    ],
+    "note": "Do not inflate this into phrases like 'end-to-end supply chain solution'. Nothing on the site says that."
+  },
+
+  "certifications": {
+    "claim": "certification test coordination and documentation",
+    "source": "public website, services page",
+    "items": ["FCC", "CE", "UKCA", "PTCRB", "RoHS", "ISED"],
+    "note": "The site says coordination and documentation. We do not issue certificates. Never phrase this as 'already certified'."
+  },
+
+  "company": {
+    "source": "public website, about page",
+    "years_of_engineering": "12+",
+    "odm_oem_projects_delivered": "140+",
+    "units_per_year": "300k+",
+    "offices": "Austin & Penang",
+    "note": "These four figures appear in one stats block and are copied verbatim. Keep the plus sign; do not round them into exact figures."
+  },
+
+  "product_families": {
+    "source": "public website, products page",
+    "items": [
+      "Pet Trackers",
+      "Asset Trackers",
+      "Finder Tags",
+      "GPS Watches",
+      "Air-Quality Monitors",
+      "Modules & Dev Kits"
+    ],
+    "note": "Our own product lines. An ODM customer can start from one of these platforms. Individual model numbers stay out of the whitelist: models get replaced, and a wrong model number in a message is worse than none."
+  },
+
+  "_todo": [
+    "Lead time, tooling and sample cost, named case studies: none of these are public.",
+    "Until exact figures are added here, a draft says nothing about them. An invented but",
+    "plausible number is the worst of the three options."
+  ]
+}

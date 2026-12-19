@@ -1,0 +1,20 @@
+[
+  {
+    "id": "11000008",
+    "name": "Trailpup",
+    "universalName": "trailpup",
+    "linkedinUrl": "https://www.linkedin.com/company/trailpup/",
+    "website": "http://www.trailpup.com",
+    "tagline": "GPS collars for curious dogs",
+    "description": "Trailpup builds a GPS collar for dogs that like to wander.",
+    "employeeCount": 11,
+    "employeeCountRange": {"start": 2, "end": 10},
+    "foundedOn": {"year": 2022, "month": null, "day": null},
+    "locations": [
+      {"headquarter": true, "country": "US", "parsed": {"text": "United States", "countryCode": "US"}}
+    ],
+    "industries": [{"name": "Consumer Electronics"}],
+    "specialities": ["pet tracking", "GPS wearables"],
+    "phone": null
+  }
+]

@@ -1,0 +1,61 @@
+# Numbers and defaults of the drafting graph. Kept apart from interactive.yaml (the
+# lead-search graph): the two graphs make different kinds of model calls, and tuning
+# one should not move the other.
+
+# plan_drafts: read what the user wants written, then settle format, selling points and
+# opening for each draft.
+plan:
+  # Half of this step copies words and picks numbers from a list, the other half is
+  # judgement (which selling points, which evidence to open with), so it uses a larger
+  # model than the intent step.
+  model: gpt-4.1
+  # Up to four drafts with a dozen fields each; generous, so the JSON is never cut off.
+  max_tokens: 2000
+  # 0: the same conversation must not be read two ways.
+  temperature: 0
+  # Seconds. Someone is waiting on Slack; hanging is worse than failing.
+  request_timeout_seconds: 30
+  # Drafts per round. Writing cost, self-checks and the user's attention all grow with
+  # the count. When the user asks for more, the first ones are taken and the plan says so.
+  max_drafts_per_round: 4
+
+# classify_plan_reply: does the reply to the plan mean revise, approve or cancel.
+reply:
+  model: gpt-4o-mini
+  max_tokens: 200
+  temperature: 0
+  request_timeout_seconds: 15
+
+# Used when the user did not say. Every default that was applied is listed in the plan.
+defaults:
+  language: English
+  tone: short and professional, no sales pitch
+
+# write_draft: one call per draft.
+write:
+  model: gpt-4.1
+  # An article is 300 to 500 words, an email at most 150.
+  max_tokens: 1500
+  # Slightly above 0: "write another version" should differ even with an unchanged plan.
+  # Higher values start inventing numbers.
+  temperature: 0.3
+  request_timeout_seconds: 60
+  # Rewrites when the code checks fail (numbers, note length, fake coincidence,
+  # greeting). After that the draft is handed over with the problems listed below it.
+  max_retries: 2
+  # Character limit of a LinkedIn connection note, set by LinkedIn.
+  note_limit: 300
+
+# classify_feedback: split the user's reply to the finished drafts across the drafts.
+feedback:
+  # Telling plan changes from text changes and expanding "the rest are fine" is harder
+  # than a three-way choice, hence the larger model.
+  model: gpt-4.1
+  max_tokens: 800
+  temperature: 0
+  request_timeout_seconds: 30
+
+# Scheduled sweep (triggers/sweep_drafts.py): drafts still waiting after this long are
+# recorded as abandoned.
+sweep:
+  abandon_after_days: 7

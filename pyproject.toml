@@ -1,0 +1,15 @@
+[tool.pytest.ini_options]
+# Lets `import models` resolve from the repository root; tests/ is not a package.
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Prompt text is kept as written, one thought per line.
+"**/prompts.py" = ["E501"]

@@ -1,0 +1,31 @@
+# Negative knowledge handed to the query planner: wordings that are known to fail.
+# Each entry has the same fields as a row of the memories table.
+avoid:
+  - key: supplier-seo-floods-manufacturer-queries
+    scope: query
+    statement: >-
+      Do not use manufacturer / ODM / OEM / factory in a query. People looking for a
+      factory and the factories themselves use the same words, and factories post ads
+      every day while a buyer says it once a year, so most of what these words return is
+      suppliers. Those posts are billed at harvest time; the prefilter dropping them
+      later only saves the LLM cost.
+    source: >-
+      Measured over three harvest runs; the "ODM OR OEM" seed query was removed for this reason.
+  - key: buying-guide-words-return-seo-articles
+    scope: query
+    statement: >-
+      Do not use buying-guide wording (buying guide / how to choose / factory price /
+      wholesale). It recalls manufacturing-context SEO articles whose wording is very
+      close to a real buyer's request for help: prototype, tooling, mass production and
+      MOQ all match.
+    source: >-
+      The supplier_content list in config/filters.yaml was extracted from such posts.
+  - key: hardware-collides-with-the-other-industry
+    scope: query
+    statement: >-
+      Do not use the word hardware on its own. In another industry it means building
+      supplies and brings back fire doors, cabinets, furniture hardware and CNC
+      machining. Tie it to a category term (hardware AND (tracker OR "air quality"))
+      and never leave it as its own OR branch.
+    source: >-
+      The hardware_store list in config/filters.yaml was extracted from real recalls.
